@@ -47,10 +47,21 @@
     location.reload();
   };
 
-  fetch('tunnel.json', {cache: 'no-store'}).then(function(r){
-    if(!r.ok) throw new Error('tunnel.json missing (HTTP ' + r.status + ')');
-    return r.json();
-  }).then(function(info){
+  function fetchTunnel(url){
+    return fetch(url, {cache: 'no-store'}).then(function(r){
+      if(!r.ok) throw new Error('tunnel.json missing (HTTP ' + r.status + ')');
+      return r.json();
+    }).then(function(info){
+      if(!info || !info.domain) throw new Error('tunnel.json has no domain');
+      return info;
+    });
+  }
+
+  // Tunnel info lives in the dapp-browser repo (not this homepage repo, so
+  // tunnel updates don't trigger Pages deploys). Local copy is a fallback.
+  fetchTunnel('https://raw.githubusercontent.com/agnarez/dapp-browser/main/tunnel.json?t=' + Date.now())
+  .catch(function(){ return fetchTunnel('tunnel.json'); })
+  .then(function(info){
     if(!info || !info.domain) throw new Error('tunnel.json has no domain');
     var token = null;
     try { token = localStorage.getItem('dappViewerToken'); } catch(e) {}
