@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agna Muse (AGM) — testnet stack · agnarez</title>
+<link rel="icon" type="image/png" href="https://raw.githubusercontent.com/agnarez/burner-wallet/main/assets/agna-logo.png">
+<meta name="description" content="Agna Muse (AGM) testnet stack: AGM, sAGM, soulbound NFT, DEX and bAGM bridge across 7 testnets. Testnet only.">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background:#0b0e14; color:#e6e9f0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; padding:48px 20px 40px; line-height:1.55; }
+  .wrap { max-width:920px; margin:0 auto; }
+  header { text-align:center; margin-bottom:32px; }
+  header img { width:96px; height:96px; border-radius:50%; border:2px solid #232a3a; }
+  h1 { font-size:40px; letter-spacing:-.5px; margin-top:14px; }
+  h1 span { color:#f5a623; }
+  .tag { color:#9aa3b2; margin-top:8px; }
+  .pill { display:inline-block; font-size:12px; font-weight:700; letter-spacing:.4px; color:#0b0e14; background:#3ecf6f; border-radius:999px; padding:3px 10px; margin-top:14px; }
+  .pill.orange { background:#f5a623; }
+  h2 { font-size:24px; margin:36px 0 12px; }
+  h3 { font-size:19px; margin-bottom:4px; }
+  p { color:#c7cedb; margin:8px 0; }
+  .muted { color:#9aa3b2; } .small { font-size:13.5px; }
+  a { color:#6ea8ff; text-decoration:none; } a:hover { text-decoration:underline; }
+  .addr { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:13px; word-break:break-all; }
+  .copy { background:#141926; color:#9aa3b2; border:1px solid #232a3a; border-radius:6px; padding:1px 7px; font-size:11.5px; cursor:pointer; vertical-align:1px; }
+  .copy:hover { color:#e6e9f0; border-color:#3a4358; }
+  .note { background:#17130a; border:1px solid #4a3a14; border-radius:14px; padding:16px 18px; margin:20px 0; }
+  .note strong { color:#f5a623; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin:16px 0; }
+  .card { background:#141926; border:1px solid #232a3a; border-radius:14px; padding:18px; }
+  .card h3 { font-size:16.5px; } .card p { font-size:14px; color:#9aa3b2; }
+  .tablewrap { overflow-x:auto; border:1px solid #232a3a; border-radius:12px; margin:10px 0 18px; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th,td { padding:9px 12px; text-align:left; border-bottom:1px solid #1b2130; vertical-align:top; }
+  tr:last-child th, tr:last-child td { border-bottom:none; }
+  table.contracts th { width:230px; color:#9aa3b2; font-weight:600; background:#10141f; }
+  table.overview th { color:#9aa3b2; background:#10141f; white-space:nowrap; }
+  table.overview td { white-space:nowrap; }
+  .chain { margin-top:28px; }
+  footer { margin-top:44px; color:#5c6675; font-size:13px; text-align:center; }
+  .back { font-size:14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="back"><a href="../">← agnarez home</a></p>
+  <header>
+    <img src="https://raw.githubusercontent.com/agnarez/burner-wallet/main/assets/agna-logo.png" alt="Agna Muse logo">
+    <h1>Agna Muse <span>(AGM)</span></h1>
+    <p class="tag">One token stack, deployed and verified on 7 testnets — token, soulbound credential + NFT, own DEX, and a lock/mint bridge.</p>
+    <span class="pill">TESTNET — LIVE ON 7 CHAINS</span>
+    <span class="pill orange">TESTNET ONLY · NO REAL VALUE</span>
+  </header>
+
+  <div class="note">
+    <p><strong>Honest note — read first.</strong> AGM exists on testnets only. It has no market, no price and no mainnet deployment; testnet balances are worth $0. The bAGM bridge is a <strong>trusted-relayer</strong> design: nothing on-chain proves a lock/burn happened on the source chain, so whoever holds the relayer key could mint unbacked bAGM. That is fine for testnet farming/build footprint and must never be deployed to mainnet without a real verification scheme. Always verify contract addresses on this page / the GitHub registry before interacting — and only ever with a burner wallet.</p>
+  </div>
+
+  <h2>The stack</h2>
+  <div class="cards">
+    <div class="card"><h3>AGM — Agna Muse</h3><p>Tradeable ERC20, fixed supply 404M per chain minted once, no mint after, no tax / blacklist / pause. Holder burn. 360M seeded into each chain's pool.</p></div>
+    <div class="card"><h3>sAGM — soulbound credential</h3><p>ERC20-shaped, decimals 0 (whole credentials). Owner mints; transfer / approve always revert. Burn = revoke.</p></div>
+    <div class="card"><h3>Soulbound NFT</h3><p>ERC721 “Agna Muse”, owner-minted from tokenId 1, transfer-locked (mint/burn only).</p></div>
+    <div class="card"><h3>Wrapped native</h3><p>WETH9-style 1:1 wrapper where a chain had none (DogeOS, GIWA); existing wrapped natives reused elsewhere.</p></div>
+    <div class="card"><h3>DEX — Factory + Router</h3><p>Own Uniswap-V2-style factory/router per chain (Robinhood reuses the earlier AGNAmuse V2). AGM/Wrapped pool seeded on all 7, LP held by the burner, removable.</p></div>
+    <div class="card"><h3>Bridge — bAGM</h3><p>Lock AGM on one chain, relayer mints bAGM (“Bridged Agna Muse”) on the other; burn bAGM to unlock. Replay protection per (source chain, nonce). Trusted relayer — see note above.</p></div>
+  </div>
+
+  <h2>Status</h2>
+  <p><strong>DEX:</strong> pool seeded on all 7 chains. <strong>Sniper path:</strong> a micro buy → sell round-trip was executed and passed on-chain on every chain, proving the router/pair path the sniper trades through. <strong>Bridge:</strong> full Sepolia ↔ Base Sepolia round-trip completed (below). <strong>Fuel floors:</strong> minimum native balance kept per chain, with the refill route listed per chain — the stack only runs while fuel stays above the floor.</p>
+  <div class="tablewrap"><table class="overview">
+    <tr><th>Chain</th><th>Chain ID</th><th>Native</th><th>AGM</th><th>Pool</th><th>Micro buy/sell</th><th>Fuel floor</th></tr>
+    <tr><td><a href="#sepolia">Sepolia</a></td><td>11155111</td><td>ETH</td><td><a class="addr" href="https://sepolia.etherscan.io/address/0xd8E82f67111446303C3F01a8A62150AeC8BA0b8d" target="_blank" rel="noopener">0xd8E8…0b8d</a></td><td>✅ seeded</td><td>✅ passed</td><td>0.01 ETH</td></tr>
+<tr><td><a href="#base-sepolia">Base Sepolia</a></td><td>84532</td><td>ETH</td><td><a class="addr" href="https://sepolia.basescan.org/address/0xD4ad9AEe0E21f6E638a4B5309D624bAA202fc887" target="_blank" rel="noopener">0xD4ad…c887</a></td><td>✅ seeded</td><td>✅ passed</td><td>0.002 ETH</td></tr>
+<tr><td><a href="#arc-testnet">Arc Testnet</a></td><td>5042002</td><td>USDC</td><td><a class="addr" href="https://explorer.testnet.arc.io/address/0xc114D1bD17bB70655256615F7Be0E0B8bcF3C107" target="_blank" rel="noopener">0xc114…C107</a></td><td>✅ seeded</td><td>✅ passed</td><td>100 USDC</td></tr>
+<tr><td><a href="#robinhood-testnet">Robinhood Chain Testnet</a></td><td>46630</td><td>ETH</td><td><a class="addr" href="https://explorer.testnet.chain.robinhood.com/address/0x7BcBC7eC4E816FaA26a65c3144D8f2746352C20e" target="_blank" rel="noopener">0x7BcB…C20e</a></td><td>✅ seeded</td><td>✅ passed</td><td>0.001 ETH</td></tr>
+<tr><td><a href="#litvm-testnet">LitVM Testnet (LiteForge)</a></td><td>4441</td><td>zkLTC</td><td><a class="addr" href="https://explorer.testnet.liteforge.zeeve.net/address/0xAA8f15148Cf4868D80897F2b4a6792372A3Ef274" target="_blank" rel="noopener">0xAA8f…f274</a></td><td>✅ seeded</td><td>✅ passed</td><td>0.2 zkLTC</td></tr>
+<tr><td><a href="#dogeos-testnet">DogeOS Testnet (Chikyū)</a></td><td>6281971</td><td>DOGE</td><td><a class="addr" href="https://blockscout.testnet.dogeos.com/address/0x774eF4Bf6E350A80ae86972c09f2f493e0F1Bfa6" target="_blank" rel="noopener">0x774e…Bfa6</a></td><td>✅ seeded</td><td>✅ passed</td><td>5 DOGE</td></tr>
+<tr><td><a href="#giwa-sepolia">GIWA Sepolia</a></td><td>91342</td><td>ETH</td><td><a class="addr" href="https://sepolia-explorer.giwa.io/address/0x5923e3B758c1029830beE4731Cce2C9da94D70ed" target="_blank" rel="noopener">0x5923…70ed</a></td><td>✅ seeded</td><td>✅ passed</td><td>0.005 ETH</td></tr>
+
+  </table></div>
+
+  <h2>Bridge test — Sepolia ↔ Base Sepolia ✅ completed</h2>
+  <p>1000.0 AGM locked on Sepolia → 1000.0 bAGM minted on Base Sepolia → burned → AGM unlocked back on Sepolia. Completed 2026-12-16T18:56:12.319Z (UTC). Recipient: <span class="addr">0x6F311641923246e7f4fE2F1F679c75f4DE107621</span></p>
+  <div class="tablewrap"><table class="contracts"><tr><th>1. Approve (Sepolia)</th><td><a class="addr" href="https://sepolia.etherscan.io/tx/0x3aa78a1cdcc788b0a20f10dc8e660fd3da0f5ec9037a0f5df1c7f58d009eff26" target="_blank" rel="noopener">0x3aa7…ff26</a></td></tr>
+<tr><th>2. Lock AGM (Sepolia)</th><td><a class="addr" href="https://sepolia.etherscan.io/tx/0x48195bc4b043ae99af52827368fac98568a27edbc12867c9ebbc9f9eaf55ccb6" target="_blank" rel="noopener">0x4819…ccb6</a></td></tr>
+<tr><th>3. Mint bAGM (Base Sepolia)</th><td><a class="addr" href="https://sepolia.basescan.org/tx/0x2581cdcc0cddb1a869db3b504ae1447df5b3da8acac68a1c51d53b5e2fab34e0" target="_blank" rel="noopener">0x2581…34e0</a></td></tr>
+<tr><th>4. Burn bAGM (Base Sepolia)</th><td><a class="addr" href="https://sepolia.basescan.org/tx/0xac2a48d34bd0f7eed26cea19e9f02df64d4d4f2be64657656b74c91f1c0d51fd" target="_blank" rel="noopener">0xac2a…51fd</a></td></tr>
+<tr><th>5. Unlock AGM (Sepolia)</th><td><a class="addr" href="https://sepolia.etherscan.io/tx/0xadcb0771cbde8ee95fa89ab385232f6a5c9dcec7ae3bf30ec72a98510f750cfa" target="_blank" rel="noopener">0xadcb…0cfa</a></td></tr></table></div>
+
+  <h2>Contracts per chain</h2>
+  <p class="muted small">Every address links to its chain explorer. Source of truth: <a href="https://github.com/agnarez/burner-wallet/blob/main/tokens/deployments/agm-registry.json" target="_blank" rel="noopener">agm-registry.json</a> in the burner-wallet repo.</p>
+  
+    <section class="chain" id="sepolia">
+      <h3>Sepolia <span class="muted">· chain 11155111 · native ETH</span></h3>
+      <p class="muted small">Explorer: <a href="https://sepolia.etherscan.io" target="_blank" rel="noopener">https://sepolia.etherscan.io</a></p>
+      <div class="tablewrap"><table class="contracts"><tr><th>AGM — Agna Muse (ERC20)</th><td><a class="addr" href="https://sepolia.etherscan.io/address/0xd8E82f67111446303C3F01a8A62150AeC8BA0b8d" target="_blank" rel="noopener">0xd8E82f67111446303C3F01a8A62150AeC8BA0b8d</a> <button class="copy" data-copy="0xd8E82f67111446303C3F01a8A62150AeC8BA0b8d" title="Copy address">copy</button></td></tr>
+<tr><th>sAGM — soulbound credential</th><td><a class="addr" href="https://sepolia.etherscan.io/address/0x790A1c71cAe59f65fB4Efad17576c7BaFF7B7e4f" target="_blank" rel="noopener">0x790A1c71cAe59f65fB4Efad17576c7BaFF7B7e4f</a> <button class="copy" data-copy="0x790A1c71cAe59f65fB4Efad17576c7BaFF7B7e4f" title="Copy address">copy</button></td></tr>
+<tr><th>Soulbound NFT (ERC721)</th><td><a class="addr" href="https://sepolia.etherscan.io/address/0x21eB811aB334b6Fc95Ea5AAfAb3Fe9637b540332" target="_blank" rel="noopener">0x21eB811aB334b6Fc95Ea5AAfAb3Fe9637b540332</a> <button class="copy" data-copy="0x21eB811aB334b6Fc95Ea5AAfAb3Fe9637b540332" title="Copy address">copy</button></td></tr>
+<tr><th>Wrapped native</th><td><a class="addr" href="https://sepolia.etherscan.io/address/0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14" target="_blank" rel="noopener">0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14</a> <button class="copy" data-copy="0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14" title="Copy address">copy</button></td></tr>
+<tr><th>DEX Factory (Uniswap-V2-style)</th><td><a class="addr" href="https://sepolia.etherscan.io/address/0xA7Cd118D82C5F44aA03123a516908Db81048EFe5" target="_blank" rel="noopener">0xA7Cd118D82C5F44aA03123a516908Db81048EFe5</a> <button class="copy" data-copy="0xA7Cd118D82C5F44aA03123a516908Db81048EFe5" title="Copy address">copy</button></td></tr>
+<tr><th>DEX Router</th><td><a class="addr" href="https://sepolia.etherscan.io/address/0x36841Cd991323bB790e2a85a0bcee5bE6c720721" target="_blank" rel="noopener">0x36841Cd991323bB790e2a85a0bcee5bE6c720721</a> <button class="copy" data-copy="0x36841Cd991323bB790e2a85a0bcee5bE6c720721" title="Copy address">copy</button></td></tr>
+<tr><th>Bridge — bAGM (lock/mint)</th><td><a class="addr" href="https://sepolia.etherscan.io/address/0xe7D743DFbaD034653De5FF8c794B89202a4f25F1" target="_blank" rel="noopener">0xe7D743DFbaD034653De5FF8c794B89202a4f25F1</a> <button class="copy" data-copy="0xe7D743DFbaD034653De5FF8c794B89202a4f25F1" title="Copy address">copy</button></td></tr>
+<tr><th>Pair — AGM / Wrapped</th><td><a class="addr" href="https://sepolia.etherscan.io/address/0xa879562651F40738992f88b8f3D90C441237d738" target="_blank" rel="noopener">0xa879562651F40738992f88b8f3D90C441237d738</a> <button class="copy" data-copy="0xa879562651F40738992f88b8f3D90C441237d738" title="Copy address">copy</button></td></tr>
+<tr><th>LP balance (burner)</th><td>1341.640786499873816845</td></tr>
+<tr><th>Pool seeded</th><td>✅ yes — 360M AGM + native seed</td></tr>
+<tr><th>Micro buy → sell test</th><td>✅ passed on-chain</td></tr>
+<tr><th>Fuel floor</th><td>0.01 ETH</td></tr>
+<tr><th>Refill</th><td>Sepolia faucets / agnarez top-up; bridge out to L2s via official L1StandardBridges</td></tr>
+<tr><th>Deployed (UTC)</th><td>2026-12-16T18:46:14.100Z</td></tr></table></div>
+    </section>
+    <section class="chain" id="base-sepolia">
+      <h3>Base Sepolia <span class="muted">· chain 84532 · native ETH</span></h3>
+      <p class="muted small">Explorer: <a href="https://sepolia.basescan.org" target="_blank" rel="noopener">https://sepolia.basescan.org</a></p>
+      <div class="tablewrap"><table class="contracts"><tr><th>AGM — Agna Muse (ERC20)</th><td><a class="addr" href="https://sepolia.basescan.org/address/0xD4ad9AEe0E21f6E638a4B5309D624bAA202fc887" target="_blank" rel="noopener">0xD4ad9AEe0E21f6E638a4B5309D624bAA202fc887</a> <button class="copy" data-copy="0xD4ad9AEe0E21f6E638a4B5309D624bAA202fc887" title="Copy address">copy</button></td></tr>
+<tr><th>sAGM — soulbound credential</th><td><a class="addr" href="https://sepolia.basescan.org/address/0x11b7d5dae0632b933F13bA97D07b4B5127b1b848" target="_blank" rel="noopener">0x11b7d5dae0632b933F13bA97D07b4B5127b1b848</a> <button class="copy" data-copy="0x11b7d5dae0632b933F13bA97D07b4B5127b1b848" title="Copy address">copy</button></td></tr>
+<tr><th>Soulbound NFT (ERC721)</th><td><a class="addr" href="https://sepolia.basescan.org/address/0x06b9928b39C6dB213f70021A14dD5BeC20FBeA61" target="_blank" rel="noopener">0x06b9928b39C6dB213f70021A14dD5BeC20FBeA61</a> <button class="copy" data-copy="0x06b9928b39C6dB213f70021A14dD5BeC20FBeA61" title="Copy address">copy</button></td></tr>
+<tr><th>Wrapped native</th><td><a class="addr" href="https://sepolia.basescan.org/address/0x774eF4Bf6E350A80ae86972c09f2f493e0F1Bfa6" target="_blank" rel="noopener">0x774eF4Bf6E350A80ae86972c09f2f493e0F1Bfa6</a> <button class="copy" data-copy="0x774eF4Bf6E350A80ae86972c09f2f493e0F1Bfa6" title="Copy address">copy</button></td></tr>
+<tr><th>DEX Factory (Uniswap-V2-style)</th><td><a class="addr" href="https://sepolia.basescan.org/address/0x0Ba0d3d492F44770eb32b64beD69E748C3AcC57b" target="_blank" rel="noopener">0x0Ba0d3d492F44770eb32b64beD69E748C3AcC57b</a> <button class="copy" data-copy="0x0Ba0d3d492F44770eb32b64beD69E748C3AcC57b" title="Copy address">copy</button></td></tr>
+<tr><th>DEX Router</th><td><a class="addr" href="https://sepolia.basescan.org/address/0xF6e0A3E443D6516eB3e0531E371E2Db547902535" target="_blank" rel="noopener">0xF6e0A3E443D6516eB3e0531E371E2Db547902535</a> <button class="copy" data-copy="0xF6e0A3E443D6516eB3e0531E371E2Db547902535" title="Copy address">copy</button></td></tr>
+<tr><th>Bridge — bAGM (lock/mint)</th><td><a class="addr" href="https://sepolia.basescan.org/address/0x351CFAa51BC04482ECe1b8Dd67402E60cA84b670" target="_blank" rel="noopener">0x351CFAa51BC04482ECe1b8Dd67402E60cA84b670</a> <button class="copy" data-copy="0x351CFAa51BC04482ECe1b8Dd67402E60cA84b670" title="Copy address">copy</button></td></tr>
+<tr><th>Pair — AGM / Wrapped</th><td><a class="addr" href="https://sepolia.basescan.org/address/0x9C7529700E46142c00587b852C5a120026a4AB6b" target="_blank" rel="noopener">0x9C7529700E46142c00587b852C5a120026a4AB6b</a> <button class="copy" data-copy="0x9C7529700E46142c00587b852C5a120026a4AB6b" title="Copy address">copy</button></td></tr>
+<tr><th>LP balance (burner)</th><td>599.999999999999999</td></tr>
+<tr><th>Pool seeded</th><td>✅ yes — 360M AGM + native seed</td></tr>
+<tr><th>Micro buy → sell test</th><td>✅ passed on-chain</td></tr>
+<tr><th>Fuel floor</th><td>0.002 ETH</td></tr>
+<tr><th>Refill</th><td>Sepolia-&gt;Base Sepolia official L1StandardBridge 0xfd0Bf71F60660E2f608ed56e1659C450eB113120</td></tr>
+<tr><th>Deployed (UTC)</th><td>2026-12-16T18:47:16.295Z</td></tr></table></div>
+    </section>
+    <section class="chain" id="arc-testnet">
+      <h3>Arc Testnet <span class="muted">· chain 5042002 · native USDC</span></h3>
+      <p class="muted small">Explorer: <a href="https://explorer.testnet.arc.io" target="_blank" rel="noopener">https://explorer.testnet.arc.io</a></p>
+      <div class="tablewrap"><table class="contracts"><tr><th>AGM — Agna Muse (ERC20)</th><td><a class="addr" href="https://explorer.testnet.arc.io/address/0xc114D1bD17bB70655256615F7Be0E0B8bcF3C107" target="_blank" rel="noopener">0xc114D1bD17bB70655256615F7Be0E0B8bcF3C107</a> <button class="copy" data-copy="0xc114D1bD17bB70655256615F7Be0E0B8bcF3C107" title="Copy address">copy</button></td></tr>
+<tr><th>sAGM — soulbound credential</th><td><a class="addr" href="https://explorer.testnet.arc.io/address/0x90F24ea6f8c7DfB3974637896A2dc507cc446781" target="_blank" rel="noopener">0x90F24ea6f8c7DfB3974637896A2dc507cc446781</a> <button class="copy" data-copy="0x90F24ea6f8c7DfB3974637896A2dc507cc446781" title="Copy address">copy</button></td></tr>
+<tr><th>Soulbound NFT (ERC721)</th><td><a class="addr" href="https://explorer.testnet.arc.io/address/0x948266886F2235d2b868869BFE0F3bcf8171543B" target="_blank" rel="noopener">0x948266886F2235d2b868869BFE0F3bcf8171543B</a> <button class="copy" data-copy="0x948266886F2235d2b868869BFE0F3bcf8171543B" title="Copy address">copy</button></td></tr>
+<tr><th>Wrapped native</th><td><a class="addr" href="https://explorer.testnet.arc.io/address/0x3600000000000000000000000000000000000000" target="_blank" rel="noopener">0x3600000000000000000000000000000000000000</a> <button class="copy" data-copy="0x3600000000000000000000000000000000000000" title="Copy address">copy</button></td></tr>
+<tr><th>DEX Factory (Uniswap-V2-style)</th><td><a class="addr" href="https://explorer.testnet.arc.io/address/0x134bEB942612D826C9E482893352745a8399de11" target="_blank" rel="noopener">0x134bEB942612D826C9E482893352745a8399de11</a> <button class="copy" data-copy="0x134bEB942612D826C9E482893352745a8399de11" title="Copy address">copy</button></td></tr>
+<tr><th>DEX Router</th><td><a class="addr" href="https://explorer.testnet.arc.io/address/0x268658393b2a79e34D5e64ae515C75Ff17CfC507" target="_blank" rel="noopener">0x268658393b2a79e34D5e64ae515C75Ff17CfC507</a> <button class="copy" data-copy="0x268658393b2a79e34D5e64ae515C75Ff17CfC507" title="Copy address">copy</button></td></tr>
+<tr><th>Bridge — bAGM (lock/mint)</th><td><a class="addr" href="https://explorer.testnet.arc.io/address/0x715d2BbB6Fdf9ceFc97D562FF39BD9ad8bC99f8b" target="_blank" rel="noopener">0x715d2BbB6Fdf9ceFc97D562FF39BD9ad8bC99f8b</a> <button class="copy" data-copy="0x715d2BbB6Fdf9ceFc97D562FF39BD9ad8bC99f8b" title="Copy address">copy</button></td></tr>
+<tr><th>Pair — AGM / Wrapped</th><td><a class="addr" href="https://explorer.testnet.arc.io/address/0x83bBB74C9c9DBa5404931b1999Fdf91644AcB296" target="_blank" rel="noopener">0x83bBB74C9c9DBa5404931b1999Fdf91644AcB296</a> <button class="copy" data-copy="0x83bBB74C9c9DBa5404931b1999Fdf91644AcB296" title="Copy address">copy</button></td></tr>
+<tr><th>LP balance (burner)</th><td>0.299999999999999</td></tr>
+<tr><th>Pool seeded</th><td>✅ yes — 360M AGM + native seed</td></tr>
+<tr><th>Micro buy → sell test</th><td>✅ passed on-chain</td></tr>
+<tr><th>Fuel floor</th><td>100 USDC</td></tr>
+<tr><th>Refill</th><td>Circle faucet +20 USDC/2h (burner+agent)</td></tr>
+<tr><th>Deployed (UTC)</th><td>2026-12-16T18:48:38.194Z</td></tr></table></div>
+    </section>
+    <section class="chain" id="robinhood-testnet">
+      <h3>Robinhood Chain Testnet <span class="muted">· chain 46630 · native ETH</span></h3>
+      <p class="muted small">Explorer: <a href="https://explorer.testnet.chain.robinhood.com" target="_blank" rel="noopener">https://explorer.testnet.chain.robinhood.com</a></p>
+      <div class="tablewrap"><table class="contracts"><tr><th>AGM — Agna Muse (ERC20)</th><td><a class="addr" href="https://explorer.testnet.chain.robinhood.com/address/0x7BcBC7eC4E816FaA26a65c3144D8f2746352C20e" target="_blank" rel="noopener">0x7BcBC7eC4E816FaA26a65c3144D8f2746352C20e</a> <button class="copy" data-copy="0x7BcBC7eC4E816FaA26a65c3144D8f2746352C20e" title="Copy address">copy</button></td></tr>
+<tr><th>sAGM — soulbound credential</th><td><a class="addr" href="https://explorer.testnet.chain.robinhood.com/address/0x05b53433d687B96e41Df71c0C72bCe468EDF8212" target="_blank" rel="noopener">0x05b53433d687B96e41Df71c0C72bCe468EDF8212</a> <button class="copy" data-copy="0x05b53433d687B96e41Df71c0C72bCe468EDF8212" title="Copy address">copy</button></td></tr>
+<tr><th>Soulbound NFT (ERC721)</th><td><a class="addr" href="https://explorer.testnet.chain.robinhood.com/address/0xE98A4B1Bbbfd88eE4924f4C4858a6b582D7926Ff" target="_blank" rel="noopener">0xE98A4B1Bbbfd88eE4924f4C4858a6b582D7926Ff</a> <button class="copy" data-copy="0xE98A4B1Bbbfd88eE4924f4C4858a6b582D7926Ff" title="Copy address">copy</button></td></tr>
+<tr><th>Wrapped native</th><td><a class="addr" href="https://explorer.testnet.chain.robinhood.com/address/0xf04aD68aCCaf3f7170C5588692F15e02b1B4BE09" target="_blank" rel="noopener">0xf04aD68aCCaf3f7170C5588692F15e02b1B4BE09</a> <button class="copy" data-copy="0xf04aD68aCCaf3f7170C5588692F15e02b1B4BE09" title="Copy address">copy</button></td></tr>
+<tr><th>DEX Factory (Uniswap-V2-style)</th><td><a class="addr" href="https://explorer.testnet.chain.robinhood.com/address/0xe9f116220486AB52b8D245aF3C19de5C025Adea8" target="_blank" rel="noopener">0xe9f116220486AB52b8D245aF3C19de5C025Adea8</a> <button class="copy" data-copy="0xe9f116220486AB52b8D245aF3C19de5C025Adea8" title="Copy address">copy</button> <span class="muted">(AGNAmuse V2 (micro, Robinhood gas))</span></td></tr>
+<tr><th>DEX Router</th><td><a class="addr" href="https://explorer.testnet.chain.robinhood.com/address/0x4524D50c3fa8aeA4f44db5EA1e02753cB0A8ac58" target="_blank" rel="noopener">0x4524D50c3fa8aeA4f44db5EA1e02753cB0A8ac58</a> <button class="copy" data-copy="0x4524D50c3fa8aeA4f44db5EA1e02753cB0A8ac58" title="Copy address">copy</button></td></tr>
+<tr><th>Bridge — bAGM (lock/mint)</th><td><a class="addr" href="https://explorer.testnet.chain.robinhood.com/address/0xE03A093b396fc038346A9E3b76D2a4A4085358eB" target="_blank" rel="noopener">0xE03A093b396fc038346A9E3b76D2a4A4085358eB</a> <button class="copy" data-copy="0xE03A093b396fc038346A9E3b76D2a4A4085358eB" title="Copy address">copy</button></td></tr>
+<tr><th>Pair — AGM / Wrapped</th><td><a class="addr" href="https://explorer.testnet.chain.robinhood.com/address/0xc7a87f7f9EA2E1d791c73abe474CEE27fa676e3B" target="_blank" rel="noopener">0xc7a87f7f9EA2E1d791c73abe474CEE27fa676e3B</a> <button class="copy" data-copy="0xc7a87f7f9EA2E1d791c73abe474CEE27fa676e3B" title="Copy address">copy</button></td></tr>
+<tr><th>LP balance (burner)</th><td>232.37900077244501211</td></tr>
+<tr><th>Pool seeded</th><td>✅ yes — 360M AGM + native seed</td></tr>
+<tr><th>Micro buy → sell test</th><td>✅ passed on-chain</td></tr>
+<tr><th>Fuel floor</th><td>0.001 ETH</td></tr>
+<tr><th>Refill</th><td>Robinhood faucet manual Google claim 0.01 ETH/day (agnarez hands)</td></tr>
+<tr><th>Deployed (UTC)</th><td>2026-12-16T18:53:07.894Z</td></tr></table></div>
+    </section>
+    <section class="chain" id="litvm-testnet">
+      <h3>LitVM Testnet (LiteForge) <span class="muted">· chain 4441 · native zkLTC</span></h3>
+      <p class="muted small">Explorer: <a href="https://explorer.testnet.liteforge.zeeve.net" target="_blank" rel="noopener">https://explorer.testnet.liteforge.zeeve.net</a></p>
+      <div class="tablewrap"><table class="contracts"><tr><th>AGM — Agna Muse (ERC20)</th><td><a class="addr" href="https://explorer.testnet.liteforge.zeeve.net/address/0xAA8f15148Cf4868D80897F2b4a6792372A3Ef274" target="_blank" rel="noopener">0xAA8f15148Cf4868D80897F2b4a6792372A3Ef274</a> <button class="copy" data-copy="0xAA8f15148Cf4868D80897F2b4a6792372A3Ef274" title="Copy address">copy</button></td></tr>
+<tr><th>sAGM — soulbound credential</th><td><a class="addr" href="https://explorer.testnet.liteforge.zeeve.net/address/0x3D2ac312ae0b81B61e2D1E01fEf298Cb73Ae3678" target="_blank" rel="noopener">0x3D2ac312ae0b81B61e2D1E01fEf298Cb73Ae3678</a> <button class="copy" data-copy="0x3D2ac312ae0b81B61e2D1E01fEf298Cb73Ae3678" title="Copy address">copy</button></td></tr>
+<tr><th>Soulbound NFT (ERC721)</th><td><a class="addr" href="https://explorer.testnet.liteforge.zeeve.net/address/0x090Cc3Cd327E8512b3874C5D96f4d50A6fc69581" target="_blank" rel="noopener">0x090Cc3Cd327E8512b3874C5D96f4d50A6fc69581</a> <button class="copy" data-copy="0x090Cc3Cd327E8512b3874C5D96f4d50A6fc69581" title="Copy address">copy</button></td></tr>
+<tr><th>Wrapped native</th><td><a class="addr" href="https://explorer.testnet.liteforge.zeeve.net/address/0x774eF4Bf6E350A80ae86972c09f2f493e0F1Bfa6" target="_blank" rel="noopener">0x774eF4Bf6E350A80ae86972c09f2f493e0F1Bfa6</a> <button class="copy" data-copy="0x774eF4Bf6E350A80ae86972c09f2f493e0F1Bfa6" title="Copy address">copy</button></td></tr>
+<tr><th>DEX Factory (Uniswap-V2-style)</th><td><a class="addr" href="https://explorer.testnet.liteforge.zeeve.net/address/0x97FFc69D14E04fAbf12b528756c82ECA3D04CBb0" target="_blank" rel="noopener">0x97FFc69D14E04fAbf12b528756c82ECA3D04CBb0</a> <button class="copy" data-copy="0x97FFc69D14E04fAbf12b528756c82ECA3D04CBb0" title="Copy address">copy</button></td></tr>
+<tr><th>DEX Router</th><td><a class="addr" href="https://explorer.testnet.liteforge.zeeve.net/address/0xC41dC6Be5492c01633CCbc447911886456Ea1cc2" target="_blank" rel="noopener">0xC41dC6Be5492c01633CCbc447911886456Ea1cc2</a> <button class="copy" data-copy="0xC41dC6Be5492c01633CCbc447911886456Ea1cc2" title="Copy address">copy</button></td></tr>
+<tr><th>Bridge — bAGM (lock/mint)</th><td><a class="addr" href="https://explorer.testnet.liteforge.zeeve.net/address/0xeB6F0CF18Cf0e7e7E44bA96E169e86f003448173" target="_blank" rel="noopener">0xeB6F0CF18Cf0e7e7E44bA96E169e86f003448173</a> <button class="copy" data-copy="0xeB6F0CF18Cf0e7e7E44bA96E169e86f003448173" title="Copy address">copy</button></td></tr>
+<tr><th>Pair — AGM / Wrapped</th><td><a class="addr" href="https://explorer.testnet.liteforge.zeeve.net/address/0x8dB8E10B1A699f9f271B6b59C5D4464F1C9c66aD" target="_blank" rel="noopener">0x8dB8E10B1A699f9f271B6b59C5D4464F1C9c66aD</a> <button class="copy" data-copy="0x8dB8E10B1A699f9f271B6b59C5D4464F1C9c66aD" title="Copy address">copy</button></td></tr>
+<tr><th>LP balance (burner)</th><td>9486.832980505137994996</td></tr>
+<tr><th>Pool seeded</th><td>✅ yes — 360M AGM + native seed</td></tr>
+<tr><th>Micro buy → sell test</th><td>✅ passed on-chain</td></tr>
+<tr><th>Fuel floor</th><td>0.2 zkLTC</td></tr>
+<tr><th>Refill</th><td>LitVM faucet +0.05 zkLTC/day automated</td></tr>
+<tr><th>Deployed (UTC)</th><td>2026-12-16T18:49:07.691Z</td></tr></table></div>
+    </section>
+    <section class="chain" id="dogeos-testnet">
+      <h3>DogeOS Testnet (Chikyū) <span class="muted">· chain 6281971 · native DOGE</span></h3>
+      <p class="muted small">Explorer: <a href="https://blockscout.testnet.dogeos.com" target="_blank" rel="noopener">https://blockscout.testnet.dogeos.com</a></p>
+      <div class="tablewrap"><table class="contracts"><tr><th>AGM — Agna Muse (ERC20)</th><td><a class="addr" href="https://blockscout.testnet.dogeos.com/address/0x774eF4Bf6E350A80ae86972c09f2f493e0F1Bfa6" target="_blank" rel="noopener">0x774eF4Bf6E350A80ae86972c09f2f493e0F1Bfa6</a> <button class="copy" data-copy="0x774eF4Bf6E350A80ae86972c09f2f493e0F1Bfa6" title="Copy address">copy</button></td></tr>
+<tr><th>sAGM — soulbound credential</th><td><a class="addr" href="https://blockscout.testnet.dogeos.com/address/0x4AcDbaeE32c928A782056EF0b7bA58FE06ffCbce" target="_blank" rel="noopener">0x4AcDbaeE32c928A782056EF0b7bA58FE06ffCbce</a> <button class="copy" data-copy="0x4AcDbaeE32c928A782056EF0b7bA58FE06ffCbce" title="Copy address">copy</button></td></tr>
+<tr><th>Soulbound NFT (ERC721)</th><td><a class="addr" href="https://blockscout.testnet.dogeos.com/address/0x87125aBCE7a1d6e675AC0C0dE07283C4105daF1d" target="_blank" rel="noopener">0x87125aBCE7a1d6e675AC0C0dE07283C4105daF1d</a> <button class="copy" data-copy="0x87125aBCE7a1d6e675AC0C0dE07283C4105daF1d" title="Copy address">copy</button></td></tr>
+<tr><th>Wrapped native</th><td><a class="addr" href="https://blockscout.testnet.dogeos.com/address/0x96ec1BE94202E5F8b10123B1677A57E45b7BB9A7" target="_blank" rel="noopener">0x96ec1BE94202E5F8b10123B1677A57E45b7BB9A7</a> <button class="copy" data-copy="0x96ec1BE94202E5F8b10123B1677A57E45b7BB9A7" title="Copy address">copy</button></td></tr>
+<tr><th>DEX Factory (Uniswap-V2-style)</th><td><a class="addr" href="https://blockscout.testnet.dogeos.com/address/0x4f5cC10A94C1feb0f048c3F459826c3ee0d5e872" target="_blank" rel="noopener">0x4f5cC10A94C1feb0f048c3F459826c3ee0d5e872</a> <button class="copy" data-copy="0x4f5cC10A94C1feb0f048c3F459826c3ee0d5e872" title="Copy address">copy</button></td></tr>
+<tr><th>DEX Router</th><td><a class="addr" href="https://blockscout.testnet.dogeos.com/address/0x2A45D8c85020d429c11AF4d6D5A98fdDf69ce4bA" target="_blank" rel="noopener">0x2A45D8c85020d429c11AF4d6D5A98fdDf69ce4bA</a> <button class="copy" data-copy="0x2A45D8c85020d429c11AF4d6D5A98fdDf69ce4bA" title="Copy address">copy</button></td></tr>
+<tr><th>Bridge — bAGM (lock/mint)</th><td><a class="addr" href="https://blockscout.testnet.dogeos.com/address/0x597c754bc605adA08E43E318956Abda35CbF30E0" target="_blank" rel="noopener">0x597c754bc605adA08E43E318956Abda35CbF30E0</a> <button class="copy" data-copy="0x597c754bc605adA08E43E318956Abda35CbF30E0" title="Copy address">copy</button></td></tr>
+<tr><th>Pair — AGM / Wrapped</th><td><a class="addr" href="https://blockscout.testnet.dogeos.com/address/0xa49ead1f114b1281B6B2A665A65200EbdB6E6154" target="_blank" rel="noopener">0xa49ead1f114b1281B6B2A665A65200EbdB6E6154</a> <button class="copy" data-copy="0xa49ead1f114b1281B6B2A665A65200EbdB6E6154" title="Copy address">copy</button></td></tr>
+<tr><th>LP balance (burner)</th><td>42426.40687119285146305</td></tr>
+<tr><th>Pool seeded</th><td>✅ yes — 360M AGM + native seed</td></tr>
+<tr><th>Micro buy → sell test</th><td>✅ passed on-chain</td></tr>
+<tr><th>Fuel floor</th><td>5 DOGE</td></tr>
+<tr><th>Refill</th><td>DogeOS faucet 42.069 DOGE/24h automated cron</td></tr>
+<tr><th>Deployed (UTC)</th><td>2026-12-16T18:50:38.687Z</td></tr></table></div>
+    </section>
+    <section class="chain" id="giwa-sepolia">
+      <h3>GIWA Sepolia <span class="muted">· chain 91342 · native ETH</span></h3>
+      <p class="muted small">Explorer: <a href="https://sepolia-explorer.giwa.io" target="_blank" rel="noopener">https://sepolia-explorer.giwa.io</a></p>
+      <div class="tablewrap"><table class="contracts"><tr><th>AGM — Agna Muse (ERC20)</th><td><a class="addr" href="https://sepolia-explorer.giwa.io/address/0x5923e3B758c1029830beE4731Cce2C9da94D70ed" target="_blank" rel="noopener">0x5923e3B758c1029830beE4731Cce2C9da94D70ed</a> <button class="copy" data-copy="0x5923e3B758c1029830beE4731Cce2C9da94D70ed" title="Copy address">copy</button></td></tr>
+<tr><th>sAGM — soulbound credential</th><td><a class="addr" href="https://sepolia-explorer.giwa.io/address/0x2898eE80926f86191025D967a318EF06D82dd9DD" target="_blank" rel="noopener">0x2898eE80926f86191025D967a318EF06D82dd9DD</a> <button class="copy" data-copy="0x2898eE80926f86191025D967a318EF06D82dd9DD" title="Copy address">copy</button></td></tr>
+<tr><th>Soulbound NFT (ERC721)</th><td><a class="addr" href="https://sepolia-explorer.giwa.io/address/0x172191eec76df018B8828A007C0d5464Db9BB955" target="_blank" rel="noopener">0x172191eec76df018B8828A007C0d5464Db9BB955</a> <button class="copy" data-copy="0x172191eec76df018B8828A007C0d5464Db9BB955" title="Copy address">copy</button></td></tr>
+<tr><th>Wrapped native</th><td><a class="addr" href="https://sepolia-explorer.giwa.io/address/0x1719d4cE4D72b2e098E77E8388E3Ff1CABBa1F04" target="_blank" rel="noopener">0x1719d4cE4D72b2e098E77E8388E3Ff1CABBa1F04</a> <button class="copy" data-copy="0x1719d4cE4D72b2e098E77E8388E3Ff1CABBa1F04" title="Copy address">copy</button></td></tr>
+<tr><th>DEX Factory (Uniswap-V2-style)</th><td><a class="addr" href="https://sepolia-explorer.giwa.io/address/0x581d780ec823a2a0b9c8A1347F1C442c2D38221e" target="_blank" rel="noopener">0x581d780ec823a2a0b9c8A1347F1C442c2D38221e</a> <button class="copy" data-copy="0x581d780ec823a2a0b9c8A1347F1C442c2D38221e" title="Copy address">copy</button></td></tr>
+<tr><th>DEX Router</th><td><a class="addr" href="https://sepolia-explorer.giwa.io/address/0x774eF4Bf6E350A80ae86972c09f2f493e0F1Bfa6" target="_blank" rel="noopener">0x774eF4Bf6E350A80ae86972c09f2f493e0F1Bfa6</a> <button class="copy" data-copy="0x774eF4Bf6E350A80ae86972c09f2f493e0F1Bfa6" title="Copy address">copy</button></td></tr>
+<tr><th>Bridge — bAGM (lock/mint)</th><td><a class="addr" href="https://sepolia-explorer.giwa.io/address/0x4AcDbaeE32c928A782056EF0b7bA58FE06ffCbce" target="_blank" rel="noopener">0x4AcDbaeE32c928A782056EF0b7bA58FE06ffCbce</a> <button class="copy" data-copy="0x4AcDbaeE32c928A782056EF0b7bA58FE06ffCbce" title="Copy address">copy</button></td></tr>
+<tr><th>Pair — AGM / Wrapped</th><td><a class="addr" href="https://sepolia-explorer.giwa.io/address/0xF04Ae9C6eFe0321968f6AdC6b45a2deC73503289" target="_blank" rel="noopener">0xF04Ae9C6eFe0321968f6AdC6b45a2deC73503289</a> <button class="copy" data-copy="0xF04Ae9C6eFe0321968f6AdC6b45a2deC73503289" title="Copy address">copy</button></td></tr>
+<tr><th>LP balance (burner)</th><td>734.846922834953428459</td></tr>
+<tr><th>Pool seeded</th><td>✅ yes — 360M AGM + native seed</td></tr>
+<tr><th>Micro buy → sell test</th><td>✅ passed on-chain</td></tr>
+<tr><th>Fuel floor</th><td>0.005 ETH</td></tr>
+<tr><th>Refill</th><td>Sepolia-&gt;GIWA official L1StandardBridge 0x77b2ffc0F57598cAe1DB76cb398059cF5d10A7E7</td></tr>
+<tr><th>Deployed (UTC)</th><td>2026-12-16T18:54:25.704Z</td></tr></table></div>
+    </section>
+
+  <h2>Code</h2>
+  <p>Contracts, deploy scripts and tests are open in the burner-wallet repo: <a href="https://github.com/agnarez/burner-wallet" target="_blank" rel="noopener">github.com/agnarez/burner-wallet</a> (AGM suite under <span class="addr">tokens/src/agm/</span>).</p>
+
+  <footer>© 2026 agnarez — AGM is testnet-only, built free, in the open. · <a href="../">home</a></footer>
+</div>
+<script>
+document.querySelectorAll(".copy").forEach(function(b){
+  b.addEventListener("click", function(){
+    var t = b.getAttribute("data-copy");
+    if (navigator.clipboard) navigator.clipboard.writeText(t);
+    b.textContent = "copied"; setTimeout(function(){ b.textContent = "copy"; }, 1200);
+  });
+});
+</script>
+</body>
+</html>
