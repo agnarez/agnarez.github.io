@@ -82,6 +82,21 @@
 
   </table></div>
 
+  <h2>Adaptive sniper — “always adapt” (live since 2026-12-18)</h2>
+  <p>The buy/sell sniper runs on all 7 chains <strong>in parallel</strong>. Its sizing rule is locked: <strong>seed + float ≤ 25% of the native balance</strong> per chain — that 25% never changes. What adapts is the computation: the quota is recalculated live every pass as <span class="addr">quota25 = 25% × (wallet balance + pool seed reserve)</span>, with a target seed of <strong>65% of quota</strong> (the rest is float headroom for rounds + gas). Trade size is 0.05% of the pool reserve, so when a faucet drip grows the wallet, the engine tops up pool liquidity toward the target seed and trade size grows with it. Top-ups are limited by AGM inventory (adding liquidity needs AGM proportional to the reserve ratio; at most 90% of the burner's AGM per top-up), respect fuel floors, run at most once per 6h per chain, and liquidity is <strong>never removed automatically</strong> if a balance shrinks — top-ups simply stop.</p>
+  <p class="muted small">Snapshot 2026-12-18 ~01:06 GMT+7, first adaptive pass. “Seed” = pool native reserve after top-up.</p>
+  <div class="tablewrap"><table class="overview">
+    <tr><th>Chain</th><th>Quota25 (live)</th><th>Seed reserve</th><th>Trade size / round</th><th>Top-up</th></tr>
+    <tr><td>Sepolia</td><td>0.016522 ETH</td><td>0.006336 ETH</td><td>0.000003168 ETH</td><td><a class="addr" href="https://sepolia.etherscan.io/tx/0xedd6d736fee149a31aab22b17b524822f1035e99ee60f12e09bbc098a0057e9e" target="_blank" rel="noopener">+0.000973 ETH ↗</a></td></tr>
+    <tr><td>Base Sepolia</td><td>0.001201 ETH</td><td>0.001040 ETH</td><td>0.000000520 ETH</td><td class="muted">seed already above target</td></tr>
+    <tr><td>Arc Testnet</td><td>1,696.59 USDC</td><td>288.82 USDC</td><td>0.144409 USDC</td><td><a class="addr" href="https://explorer.testnet.arc.io/tx/0x8905fa81dc24b0071d64de1ac6be0aade16b8423510668d0b90a8a4a4770cb0d" target="_blank" rel="noopener">+33.39 USDC ↗</a></td></tr>
+    <tr><td>Robinhood Testnet</td><td>0.003788 ETH</td><td>0.000168 ETH</td><td>0.000000084 ETH</td><td><a class="addr" href="https://explorer.testnet.chain.robinhood.com/tx/0x622af8b1803f2ae69c64744b47ce687d151f62abf621c91f95df636f18a980cc" target="_blank" rel="noopener">+0.000017 ETH ↗</a></td></tr>
+    <tr><td>LitVM Testnet</td><td>0.34843 zkLTC</td><td>0.25910 zkLTC</td><td>0.000130 zkLTC</td><td class="muted">seed already above target</td></tr>
+    <tr><td>DogeOS Testnet</td><td>20.322 DOGE</td><td>5.7927 DOGE</td><td>0.002896 DOGE</td><td><a class="addr" href="https://blockscout.testnet.dogeos.com/tx/0xa17eddaf6c418f81fd4e44bc5465961624bee254f386fa9aa7d622569ba67c5a" target="_blank" rel="noopener">+0.6765 DOGE ↗</a></td></tr>
+    <tr><td>GIWA Sepolia</td><td>0.002474 ETH</td><td>0.001565 ETH</td><td>0.000000783 ETH</td><td class="muted">seed within trigger band</td></tr>
+  </table></div>
+  <p class="small">Engine source: <a href="https://github.com/agnarez/burner-wallet/blob/main/sniper/agm-sniper.cjs" target="_blank" rel="noopener">sniper/agm-sniper.cjs</a> · <a href="https://github.com/agnarez/burner-wallet/blob/main/sniper/agm-engine.sh" target="_blank" rel="noopener">sniper/agm-engine.sh</a></p>
+
   <h2>Bridge test — Sepolia ↔ Base Sepolia ✅ completed</h2>
   <p>1000.0 AGM locked on Sepolia → 1000.0 bAGM minted on Base Sepolia → burned → AGM unlocked back on Sepolia. Completed 2026-12-16T18:56:12.319Z (UTC). Recipient: <span class="addr">0x6F311641923246e7f4fE2F1F679c75f4DE107621</span></p>
   <div class="tablewrap"><table class="contracts"><tr><th>1. Approve (Sepolia)</th><td><a class="addr" href="https://sepolia.etherscan.io/tx/0x3aa78a1cdcc788b0a20f10dc8e660fd3da0f5ec9037a0f5df1c7f58d009eff26" target="_blank" rel="noopener">0x3aa7…ff26</a></td></tr>
